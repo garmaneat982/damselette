@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MICHIKO&lt;3</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #2a0a18, #0f070c 70%);
+      color: #fff;
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .particles {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .particle {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: rgba(255, 105, 135, 0.35);
+      box-shadow: 0 0 12px rgba(255, 105, 135, 0.6);
+      animation: floatUp linear infinite;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(1); opacity: 0; }
+      20% { opacity: 0.8; }
+      80% { opacity: 0.5; }
+      100% { transform: translateY(-110vh) scale(0.4); opacity: 0; }
+    }
+
+    #login-screen {
+      position: relative;
+      z-index: 2;
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      padding: 2.5rem 2rem;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 360px;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.8s ease;
+    }
+    #login-screen h1 {
+      font-size: 1.5rem;
+      margin-bottom: 0.5rem;
+      color: #ffd1dc;
+    }
+    #login-screen p {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 1.5rem;
+    }
+    #password-input {
+      width: 100%;
+      padding: 0.85rem;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(0, 0, 0, 0.3);
+      color: #fff;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      margin-bottom: 1rem;
+    }
+    #password-input:focus {
+      border-color: #ff6b8b;
+    }
+    #unlock-btn {
+      width: 100%;
+      padding: 0.85rem;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #ff5f87, #c93b6b);
+      color: #fff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    #error-msg {
+      color: #ff8fa3;
+      font-size: 0.85rem;
+      margin-top: 0.75rem;
+      min-height: 1.2rem;
+    }
+
+    #experience-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 1s ease;
+    }
+    #experience-screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #back-to-login-btn {
+      position: fixed;
+      top: 1.25rem;
+      left: 1.25rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffd1dc;
+      padding: 0.45rem 1rem;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      cursor: pointer;
+      transition: background 0.2s ease;
+      z-index: 3;
+    }
+    #back-to-login-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .song-title {
+      font-size: 1.1rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: #ffb3c6;
+      margin-bottom: 0.4rem;
+      text-align: center;
+    }
+    .sub-message {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.65);
+      margin-bottom: 1.5rem;
+      text-align: center;
+    }
+
+    .lyrics-container {
+      width: 100%;
+      max-width: 680px;
+      height: 46vh;
+      overflow: hidden;
+      position: relative;
+      mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+      -webkit-mask-image: linear-gradient(to bottom, transparent, black 22%, black 78%, transparent);
+    }
+    #lyrics-list {
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+      text-align: center;
+      padding-top: 19vh;
+      padding-bottom: 22vh;
+    }
+    .lyric-line {
+      font-size: 1.3rem;
+      line-height: 2.2;
+      color: rgba(255, 255, 255, 0.28);
+      transition: all 0.4s ease;
+    }
+    .lyric-line.active {
+      font-size: 1.6rem;
+      color: #fff;
+      font-weight: 600;
+      text-shadow: 0 0 20px rgba(255, 107, 139, 0.75);
+      transform: scale(1.04);
+    }
+
+    /* Progress bar & play time */
+    .progress-wrapper {
+      width: 100%;
+      max-width: 460px;
+      margin-top: 1.25rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+    .time-label {
+      font-size: 0.85rem;
+      color: rgba(255, 255, 255, 0.75);
+      min-width: 40px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: rgba(255, 255, 255, 0.2);
+      height: 5px;
+      border-radius: 999px;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: #ff6b8b;
+      box-shadow: 0 0 8px rgba(255, 107, 139, 0.8);
+      cursor: pointer;
+    }
+    #progress-bar {
+      flex: 1;
+    }
+
+    /* Controls & volume */
+    .controls {
+      margin-top: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.9rem;
+    }
+    .control-btn {
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      padding: 0.55rem 1.2rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .control-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+    .volume-control {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+    }
+    #mute-btn {
+      background: none;
+      border: none;
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 0;
+    }
+    #volume-slider {
+      width: 90px;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="particles" id="particles"></div>
+
+  <div id="login-screen">
+    <h1>MICHIKO&lt;3</h1>
+    <p>Enter our secret password to open this</p>
+    <input type="password" id="password-input" placeholder="Password..." />
+    <button id="unlock-btn">Unlock</button>
+    <div id="error-msg"></div>
+  </div>
+
+  <div id="experience-screen">
+    <button id="back-to-login-btn">&larr; Login</button>
+
+    <div class="song-title">Missing Piece &mdash; John Michael Howell</div>
+    <div class="sub-message">i built this for you EMMK</div>
+
+    <div class="lyrics-container">
+      <div id="lyrics-list"></div>
+    </div>
+
+    <div class="progress-wrapper">
+      <span class="time-label" id="current-time">0:00</span>
+      <input type="range" id="progress-bar" min="0" max="100" value="0" step="0.1" />
+      <span class="time-label" id="total-duration">0:00</span>
+    </div>
+
+    <div class="controls">
+      <button class="control-btn" id="play-pause-btn">Pause</button>
+      <button class="control-btn" id="replay-btn">Replay</button>
+      <div class="volume-control">
+        <button id="mute-btn" title="Mute / Unmute">🔊</button>
+        <input type="range" id="volume-slider" min="0" max="1" step="0.01" value="1" />
+      </div>
+    </div>
+
+    <audio id="audio" src="/song.mp3"></audio>
+  </div>
+
+  <script>
+    const loginScreen = document.getElementById("login-screen");
+    const experienceScreen = document.getElementById("experience-screen");
+    const passwordInput = document.getElementById("password-input");
+    const unlockBtn = document.getElementById("unlock-btn");
+    const errorMsg = document.getElementById("error-msg");
+    const audio = document.getElementById("audio");
+    const lyricsList = document.getElementById("lyrics-list");
+    const playPauseBtn = document.getElementById("play-pause-btn");
+    const replayBtn = document.getElementById("replay-btn");
+    const backToLoginBtn = document.getElementById("back-to-login-btn");
+    const progressBar = document.getElementById("progress-bar");
+    const currentTimeEl = document.getElementById("current-time");
+    const totalDurationEl = document.getElementById("total-duration");
+    const volumeSlider = document.getElementById("volume-slider");
+    const muteBtn = document.getElementById("mute-btn");
+
+    let lyricsData = [];
+    let currentIndex = -1;
+    let lastVolume = 1;
+
+    function formatTime(seconds) {
+      if (isNaN(seconds)) return "0:00";
+      const mins = Math.floor(seconds / 60);
+      const secs = Math.floor(seconds % 60);
+      return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+    }
+
+    const particlesContainer = document.getElementById("particles");
+    for (let i = 0; i < 24; i++) {
+      const p = document.createElement("div");
+      p.className = "particle";
+      const size = Math.random() * 8 + 4;
+      p.style.width = `${size}px`;
+      p.style.height = `${size}px`;
+      p.style.left = `${Math.random() * 100}vw`;
+      p.style.animationDuration = `${Math.random() * 10 + 8}s`;
+      p.style.animationDelay = `${Math.random() * 8}s`;
+      particlesContainer.appendChild(p);
+    }
+
+    async function tryLogin() {
+      const password = passwordInput.value;
+      const res = await fetch("/login", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password })
+      });
+
+      if (!res.ok) {
+        errorMsg.textContent = "Wrong password, try again.";
+        return;
+      }
+
+      errorMsg.textContent = "";
+      const lyricsRes = await fetch("/lyrics");
+      lyricsData = await lyricsRes.json();
+
+      lyricsList.innerHTML = "";
+      lyricsData.forEach((item, i) => {
+        const div = document.createElement("div");
+        div.className = "lyric-line";
+        div.id = `line-${i}`;
+        div.textContent = item.text;
+        lyricsList.appendChild(div);
+      });
+
+      loginScreen.style.opacity = "0";
+      setTimeout(() => {
+        loginScreen.style.display = "none";
+        experienceScreen.classList.add("active");
+        audio.currentTime = 0;
+        currentIndex = -1;
+        lyricsList.style.transform = "translateY(0)";
+        audio.play();
+        playPauseBtn.textContent = "Pause";
+      }, 600);
+    }
+
+    unlockBtn.addEventListener("click", tryLogin);
+    passwordInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryLogin();
+    });
+
+    // Return to login page
+    backToLoginBtn.addEventListener("click", () => {
+      audio.pause();
+      audio.currentTime = 0;
+      currentIndex = -1;
+      passwordInput.value = "";
+      errorMsg.textContent = "";
+      experienceScreen.classList.remove("active");
+      setTimeout(() => {
+        loginScreen.style.display = "block";
+        setTimeout(() => {
+          loginScreen.style.opacity = "1";
+        }, 20);
+      }, 400);
+    });
+
+    // Update total duration when audio metadata loads
+    audio.addEventListener("loadedmetadata", () => {
+      progressBar.max = audio.duration;
+      totalDurationEl.textContent = formatTime(audio.duration);
+    });
+
+    // Sync lyrics and play-time progress bar
+    audio.addEventListener("timeupdate", () => {
+      const currentTime = audio.currentTime;
+      currentTimeEl.textContent = formatTime(currentTime);
+      progressBar.value = currentTime;
+
+      let newIndex = -1;
+      for (let i = 0; i < lyricsData.length; i++) {
+        if (currentTime >= lyricsData[i].time) {
+          newIndex = i;
+        } else {
+          break;
+        }
+      }
+
+      if (newIndex !== currentIndex && newIndex !== -1) {
+        const prev = document.getElementById(`line-${currentIndex}`);
+        if (prev) prev.classList.remove("active");
+
+        currentIndex = newIndex;
+        const curr = document.getElementById(`line-${currentIndex}`);
+        if (curr) {
+          curr.classList.add("active");
+          const offset = curr.offsetTop - lyricsList.offsetTop;
+          lyricsList.style.transform = `translateY(-${offset}px)`;
+        }
+      }
+    });
+
+    // Seek when dragging the progress bar
+    progressBar.addEventListener("input", () => {
+      audio.currentTime = progressBar.value;
+    });
+
+    // Volume slider & mute button
+    volumeSlider.addEventListener("input", () => {
+      audio.volume = volumeSlider.value;
+      audio.muted = audio.volume === 0;
+      muteBtn.textContent = audio.muted ? "🔇" : audio.volume < 0.5 ? "🔉" : "🔊";
+    });
+
+    muteBtn.addEventListener("click", () => {
+      if (audio.muted || audio.volume === 0) {
+        audio.muted = false;
+        audio.volume = lastVolume || 0.5;
+        volumeSlider.value = audio.volume;
+        muteBtn.textContent = audio.volume < 0.5 ? "🔉" : "🔊";
+      } else {
+        lastVolume = audio.volume;
+        audio.muted = true;
+        volumeSlider.value = 0;
+        muteBtn.textContent = "🔇";
+      }
+    });
+
+    playPauseBtn.addEventListener("click", () => {
+      if (audio.paused) {
+        audio.play();
+        playPauseBtn.textContent = "Pause";
+      } else {
+        audio.pause();
+        playPauseBtn.textContent = "Play";
+      }
+    });
+
+    replayBtn.addEventListener("click", () => {
+      audio.currentTime = 0;
+      currentIndex = -1;
+      document.querySelectorAll(".lyric-line").forEach(el => el.classList.remove("active"));
+      lyricsList.style.transform = "translateY(0)";
+      audio.play();
+      playPauseBtn.textContent = "Pause";
+    });
+  </script>
+</body>
+</html>
